@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Módulo Frontend - Panel de Gestión de Reservas
 
 ## Getting Started
+Este proyecto contiene la interfaz de usuario para el sistema de reservas de inventario. Está diseñada para ofrecer una experiencia fluida (Single Page Application), tolerante a fallos y con retroalimentación clara para el usuario.
 
-First, run the development server:
+## Stack Tecnologico
+* **Framework**: Next.js (React).
+* **Estilos**: Tailwind CSS.
+* **Integración API**: Cliente HTTP nativo (fetch) con manejo avanzado de promesas y estados HTTP.
+
+## Instrucciones de Ejecución
+
+Para levantar el proyecto:
 
 ```bash
+cd frontend-folder
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+* Abrira en (http://localhost:3000) en el navegador.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+* Para el formulario: http://localhost:3000/reservar
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## Learn More
+## Decisiones de UX y Diseño
+ * **Comunicación Resiliente:** 
+	Se implementó una capa de servicio que procesa las respuestas del backend. El sistema detecta específicamente los errores de validación de Quarkus (formato violations) y los traduce en alertas legibles para el usuario.
 
-To learn more about Next.js, take a look at the following resources:
+* **Gestión de Estados:** 
+	Uso de Next.js para navegación sin recarga de página (SPA).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+* **UX Preventivo:**
+	El selector de productos en la creación de reservas muestra el stock disponible en tiempo real y deshabilita opciones sin inventario, reduciendo errores antes de que lleguen al servidor.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+* **Privacidad (Masking):** 
+	Implementación de enmascaramiento de datos sensibles en el historial. El frontend solo recibe y muestra el nombre del cliente procesado (J***n), cumpliendo con estándares de seguridad visual.
 
-## Deploy on Vercel
+* **Filtros Dinámicos:** 
+	Implementación de búsqueda avanzada combinable (Nombre, Fecha, Estado) mediante URLSearchParams, permitiendo compartir o guardar búsquedas específicas mediante la URL.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Componentes Principales
+	* Listado de Productos: Tabla con paginación dinámica controlada desde el servidor.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+	* Historial con Filtros: Panel de búsqueda optimizado para grandes volúmenes de datos.
+
+	* Formulario de Reserva: Validación inmediata de campos obligatorios y cantidades.
+
+## Supuestos y Casos Borde Contemplados
+
+ Para asegurar la funcionalidad del sistema se manejaron los siguientes casos en las interfaces: 
+
+* **Validaciones Preventivas (Cantidades Inválidas):** Para evitar peticiones innecesarias al servidor, el formulario de creación bloquea desde el origen el envío de cantidades en 0, números negativos o valores decimales.
+* **Filtros que no rompen la paginación:** El historial de reservas cuenta con un buscador combinado (texto libre, fechas y estado). Para evitar que las búsquedas rompan la paginación, el frontend utiliza URLSearchParams para enviar dinámicamente solo los filtros activos en la URL, garantizando un listado estable.
+
+* **Prevención de Errores de Stock:** El selector de productos en el formulario de creación interactúa con el inventario actualizado, mostrando visualmente el stock disponible y restringiendo operaciones sobre productos agotados.
